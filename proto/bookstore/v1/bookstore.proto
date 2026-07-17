@@ -1,0 +1,176 @@
+syntax = "proto3";
+
+// The bookstore package follows buf's recommended naming convention:
+// <company>.<domain>.<version>
+package bookstore.v1;
+
+// ─── Enums ─────────────────────────────────────────────────────────────────
+
+// Genre classifies a book's subject matter.
+enum Genre {
+  GENRE_UNSPECIFIED = 0;
+  GENRE_FICTION = 1;
+  GENRE_NON_FICTION = 2;
+  GENRE_SCIENCE = 3;
+  GENRE_HISTORY = 4;
+  GENRE_TECHNOLOGY = 5;
+  GENRE_BIOGRAPHY = 6;
+}
+
+// BookStatus represents the availability of a book in the store.
+enum BookStatus {
+  BOOK_STATUS_UNSPECIFIED = 0;
+  BOOK_STATUS_AVAILABLE = 1;
+  BOOK_STATUS_CHECKED_OUT = 2;
+  BOOK_STATUS_RESERVED = 3;
+  BOOK_STATUS_OUT_OF_STOCK = 4;
+}
+
+// ─── Messages ──────────────────────────────────────────────────────────────
+
+// Author represents the author of a book.
+message Author {
+  string first_name = 1;
+  string last_name = 2;
+  // Optional bio — will be empty string if not provided (proto3 default).
+  string bio = 3;
+}
+
+// Book is the core domain object of the BookStore service.
+message Book {
+  // Unique identifier assigned by the server (UUID).
+  string id = 1;
+  string title = 2;
+  Author author = 3;
+  // ISBN-13 format, e.g. "978-0-13-235088-4".
+  string isbn = 4;
+  Genre genre = 5;
+  // Publication year, e.g. 2023.
+  int32 published_year = 6;
+  // Price in cents to avoid floating-point issues.
+  int64 price_cents = 7;
+  BookStatus status = 8;
+  // Tags for free-form categorisation, e.g. ["bestseller", "award-winner"].
+  repeated string tags = 9;
+  // Metadata key/value pairs for extensibility.
+  map<string, string> metadata = 10;
+}
+
+// ─── Request / Response messages ───────────────────────────────────────────
+
+message CreateBookRequest {
+  // title, author, and isbn are required; other fields are optional.
+  string title = 1;
+  Author author = 2;
+  string isbn = 3;
+  Genre genre = 4;
+  int32 published_year = 5;
+  int64 price_cents = 6;
+  repeated string tags = 7;
+  map<string, string> metadata = 8;
+}
+
+message CreateBookResponse {
+  Book book = 1;
+}
+
+message GetBookRequest {
+  string id = 1;
+}
+
+message GetBookResponse {
+  Book book = 1;
+}
+
+message UpdateBookRequest {
+  string id = 1;
+  // Only populated fields are updated (partial update pattern).
+  optional string title = 2;
+  optional int64 price_cents = 3;
+  optional BookStatus status = 4;
+  repeated string tags = 5;
+}
+
+message UpdateBookResponse {
+  Book book = 1;
+}
+
+message DeleteBookRequest {
+  string id = 1;
+}
+
+message DeleteBookResponse {
+  // Empty response signals success; an error status signals failure.
+}
+
+message ListBooksRequest {
+  // Pagination: max number of books to return per call. Default: 20, Max: 100.
+  int32 page_size = 1;
+  // Opaque cursor returned by the previous call; empty for first page.
+  string page_token = 2;
+  // Filter by genre; omit to return all genres.
+  Genre genre_filter = 3;
+  // Filter by status; omit to return all statuses.
+  BookStatus status_filter = 4;
+}
+
+message ListBooksResponse {
+  repeated Book books = 1;
+  // next_page_token is empty when there are no more pages.
+  string next_page_token = 2;
+  int32 total_count = 3;
+}
+
+message SearchBooksRequest {
+  // Full-text search query against title and author fields.
+  string query = 1;
+  int32 page_size = 2;
+  string page_token = 3;
+}
+
+message SearchBooksResponse {
+  repeated Book books = 1;
+  string next_page_token = 2;
+}
+
+// StreamBooksRequest is used by the server-streaming RPC.
+message StreamBooksRequest {
+  // When set, streams only books matching this genre.
+  Genre genre_filter = 1;
+  // Maximum total books to stream; 0 means unlimited.
+  int32 limit = 2;
+}
+
+// StreamBooksResponse wraps a single Book for the server-streaming RPC.
+// buf STANDARD rules require each RPC to have a dedicated response type.
+message StreamBooksResponse {
+  Book book = 1;
+}
+
+// ─── Service ───────────────────────────────────────────────────────────────
+
+// BookstoreService provides CRUD operations and streaming for books.
+service BookstoreService {
+  // CreateBook adds a new book to the store. Returns the created Book with a
+  // server-assigned ID.
+  rpc CreateBook(CreateBookRequest) returns (CreateBookResponse);
+
+  // GetBook retrieves a single book by its ID.
+  rpc GetBook(GetBookRequest) returns (GetBookResponse);
+
+  // UpdateBook performs a partial update on an existing book.
+  rpc UpdateBook(UpdateBookRequest) returns (UpdateBookResponse);
+
+  // DeleteBook permanently removes a book from the store.
+  rpc DeleteBook(DeleteBookRequest) returns (DeleteBookResponse);
+
+  // ListBooks returns a paginated list of books with optional filters.
+  rpc ListBooks(ListBooksRequest) returns (ListBooksResponse);
+
+  // SearchBooks performs a full-text search across titles and authors.
+  rpc SearchBooks(SearchBooksRequest) returns (SearchBooksResponse);
+
+  // StreamBooks is a server-streaming RPC that pushes books to the client
+  // as they are "discovered" — useful for real-time inventory feeds.
+  rpc StreamBooks(StreamBooksRequest) returns (stream StreamBooksResponse);
+}

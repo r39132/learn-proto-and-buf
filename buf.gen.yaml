@@ -1,0 +1,34 @@
+# buf.gen.yaml — Code generation configuration (v2)
+# https://buf.build/docs/configuration/v2/buf-gen-yaml
+#
+# STRATEGY: Remote plugins via the Buf Schema Registry (BSR).
+#   No local toolchain required — buf downloads and executes the plugin remotely.
+#   Run:  buf generate         (requires network; no buf.build account needed for public plugins)
+#
+# FALLBACK (offline / CI without BSR access):
+#   Run:  make generate-local  (uses grpcio-tools installed in the uv venv)
+#
+version: v2
+
+# clean: true deletes each out/ directory before generation so stale files
+# from deleted .proto types don't accumulate.
+clean: true
+
+managed:
+  enabled: true
+
+plugins:
+  # ── Python protobuf message classes (*_pb2.py) ─────────────────────────
+  - remote: buf.build/protocolbuffers/python
+    out: gen/python
+
+  # ── Python type stubs (*_pb2.pyi) ──────────────────────────────────────
+  - remote: buf.build/protocolbuffers/pyi
+    out: gen/python
+
+  # ── gRPC service stubs (*_pb2_grpc.py) ────────────────────────────────
+  - remote: buf.build/grpc/python
+    out: gen/python
+
+inputs:
+  - directory: proto

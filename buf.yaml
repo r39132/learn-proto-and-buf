@@ -1,0 +1,22 @@
+# buf.yaml — Buf workspace configuration (v2)
+# https://buf.build/docs/configuration/v2/buf-yaml
+version: v2
+
+modules:
+  - path: proto
+
+lint:
+  use:
+    - STANDARD
+  # Enforce that every package has a matching directory structure.
+  # e.g. package "bookstore.v1" must live under bookstore/v1/
+  enum_zero_value_suffix: _UNSPECIFIED
+  rpc_allow_same_request_response: false
+  rpc_allow_google_protobuf_empty_requests: false
+  rpc_allow_google_protobuf_empty_responses: false
+
+breaking:
+  use:
+    - FILE
+  # These rules prevent backward-incompatible changes to your schema.
+  # Run `buf breaking --against .git#branch=main` in CI to enforce.
