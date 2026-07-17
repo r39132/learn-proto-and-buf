@@ -1,5 +1,12 @@
 # learn-proto-and-buf
 
+[![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
+[![Python](https://img.shields.io/badge/python-3.13-blue?logo=python&logoColor=white)](https://www.python.org/)
+[![gRPC](https://img.shields.io/badge/gRPC-enabled-brightgreen?logo=grpc)](https://grpc.io/)
+[![buf](https://img.shields.io/badge/buf-enabled-6C67F5?logo=data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHBhdGggZmlsbD0id2hpdGUiIGQ9Ik0xMiAyTDIgN2wxMCA1IDEwLTV6TTIgMTdsOSA1IDktNVY3bC05IDV6Ii8+PC9zdmc+)](https://buf.build/)
+[![Tests](https://img.shields.io/badge/tests-20%20passing-brightgreen?logo=pytest)](tests/)
+[![Code style: ruff](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json)](https://github.com/astral-sh/ruff)
+
 A hands-on Python project for learning **proto3**, **buf**, and **gRPC** together.
 
 Implements a `BookstoreService` — a realistic CRUD + streaming gRPC service — using Python best practices: **pyenv** for interpreter pinning, **uv** for fast dependency management, **ruff** + **mypy** for quality, and **pytest** for testing.
